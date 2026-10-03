@@ -71,7 +71,7 @@ src/
 
 ## Docs
 
-- **[Architecture decisions](docs/adr/)** — the ADR log (0001–0008).
+- **[Architecture decisions](docs/adr/)** — the ADR log (0001–0009).
 - **[Design system](docs/design-system.md)** — token foundation and per-project theming.
 
 <div align="center">

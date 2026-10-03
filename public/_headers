@@ -1,11 +1,19 @@
 # Cloudflare Pages serves this from the dist/ root (Astro copies public/ verbatim).
-# The portfolio is the iframe PARENT, so it needs no frame-ancestors for itself; the
-# embedded Projects enforce their own framing (frame-ancestors, ADR 0004).
+# The portfolio is the iframe PARENT of the embedded Projects, which enforce their own
+# framing (frame-ancestors, ADR 0004). It is also an embedded CHILD of the XP desktop, so
+# it restricts its own framing to an explicit allowlist (frame-ancestors, ADR 0009).
 #
 # Deliberately NO restrictive CSP frame-src allowlist: it would couple this file to every
 # new embed Project (adding a Project would require editing _headers), breaking the additive
 # content model (handoff invariant). Security headers below carry no such coupling.
+#
+# The CSP carries ONLY frame-ancestors (no other directive; a full CSP is a separate
+# decision). It lives in `/*` because a splat also matches `/` and every project page, and
+# it must be the only Content-Security-Policy rule: CF Pages joins a header set by several
+# matching rules with a comma, which would turn two policies into one combined value. No
+# X-Frame-Options: frame-ancestors is the single framing mechanism (ADR 0004, ADR 0009).
 /*
+  Content-Security-Policy: frame-ancestors 'self' https://xp.salvarecuero.dev http://localhost:5173 http://localhost:4173 http://127.0.0.1:4173
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

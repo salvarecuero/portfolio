@@ -57,3 +57,24 @@ describe("_headers caching contract", () => {
     }
   });
 });
+
+// Guards the framing policy (see docs/adr/0009-embedded-in-xp-desktop.md): only the XP
+// desktop and its local dev servers may frame the portfolio, via frame-ancestors alone.
+describe("_headers framing contract", () => {
+  const FRAME_ANCESTORS =
+    "frame-ancestors 'self' https://xp.salvarecuero.dev http://localhost:5173 http://localhost:4173 http://127.0.0.1:4173";
+
+  it("sends exactly one Content-Security-Policy rule, under /*, with only the frame-ancestors allowlist", () => {
+    const cspRules = [...blocks].flatMap(([path, headers]) =>
+      headers
+        .split("\n")
+        .filter((line) => /^Content-Security-Policy:/i.test(line))
+        .map((line) => ({ path, value: line.replace(/^Content-Security-Policy:\s*/i, "") })),
+    );
+    expect(cspRules).toEqual([{ path: "/*", value: FRAME_ANCESTORS }]);
+  });
+
+  it("never sets X-Frame-Options (frame-ancestors is the single framing mechanism)", () => {
+    expect(raw).not.toMatch(/^\s*X-Frame-Options:/im);
+  });
+});
